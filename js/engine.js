@@ -368,13 +368,32 @@ const Game = (() => {
   }
 
   // Титульний екран
+  const AGE_KEY = 'kariera-yurysta-21';
+  function ageOk() { try { return localStorage.getItem(AGE_KEY) === '1'; } catch (e) { return false; } }
+
+  function ageGateView() {
+    const card = h('div', { class: 'card' },
+      h('div', { class: 'kicker' }, '21+'),
+      h('h2', null, 'Перш ніж почати'),
+      h('div', { html: fmt('Ця гра для дорослих. У ній є домашнє насильство, вбивства, катування, справи про сексуальне насильство, погрози, шантаж і жорстокі моральні вибори. Сцен самого сексуального насильства в грі немає, але про нього говорять у справах прямо.\n\nУсі персонажі, компанії та події вигадані. Гра не є юридичною консультацією.') })
+    );
+    const box = h('div', { class: 'choices' });
+    box.appendChild(choiceBtn('Мені 21+, продовжити', () => {
+      try { localStorage.setItem(AGE_KEY, '1'); } catch (e) { /* ignore */ }
+      render();
+    }, 'gold'));
+    card.appendChild(box);
+    return h('div', null, card);
+  }
+
   function titleView() {
+    if (!ageOk()) return ageGateView();
     const saved = load();
     const wrap = h('div', null,
       h('div', { class: 'title' },
         h('div', { class: 'logo' }, '⚖️'),
         h('h1', null, "Кар'єра юриста"),
-        h('p', null, 'Від стажиста до партнера. Десять справ, сотня рішень і одне сумління.')
+        h('p', null, 'Від стажиста до партнера. Справи, після яких не спиться, сотня рішень і одне сумління. 21+')
       )
     );
     const box = h('div', { class: 'choices' });
@@ -781,6 +800,7 @@ const Game = (() => {
     document.querySelector('.sheet-close').onclick = closeSheet;
     $('sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') closeSheet(); });
     window.CASES.sort((a, b) => a.n - b.n);
+    window.CASES.forEach((c, i) => { c.n = i + 1; });
     S = null;
     render();
   }
