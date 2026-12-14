@@ -48,6 +48,11 @@ const Game = (() => {
   }
 
   // Текст сцени: абзаци через порожній рядок, *курсив*, **жирний**, "> " — пряма мова блоком.
+  function gtxt(t) {
+    return String(t == null ? '' : t).replace(/\{name\}/g, S ? S.name : '')
+      .replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (m, a, b) => (S && S.g === 'f' ? b : a));
+  }
+
   function fmt(text) {
     let t = typeof text === 'function' ? text(S) : text;
     t = String(t || '').replace(/\{name\}/g, S ? S.name : '')
@@ -269,7 +274,7 @@ const Game = (() => {
     if (!S.cur.ev.includes(e)) {
       S.cur.ev.push(e);
       const kase = caseById(S.cur.id);
-      if (kase.evidence[e]) toast('📎 Новий доказ: ' + kase.evidence[e][0]);
+      if (kase.evidence[e]) toast('📎 Новий доказ: ' + gtxt(kase.evidence[e][0]));
     }
   }
 
@@ -359,7 +364,7 @@ const Game = (() => {
   }
 
   function choiceBtn(label, onclick, cls, tag) {
-    return h('button', { class: 'choice ' + (cls || ''), onclick }, label, tag ? h('div', { class: 'tag' }, tag) : null);
+    return h('button', { class: 'choice ' + (cls || ''), onclick }, typeof label === 'string' ? gtxt(label) : label, tag ? h('div', { class: 'tag' }, tag) : null);
   }
 
   // Титульний екран
@@ -718,7 +723,7 @@ const Game = (() => {
   function caseSheet() {
     if (!S.cur) return;
     const kase = caseById(S.cur.id);
-    const evs = S.cur.ev.map((e) => kase.evidence[e] ? `<li><span class="ev-name">${esc(kase.evidence[e][0])}</span><br><span class="muted">${esc(kase.evidence[e][1])}</span></li>` : '').join('');
+    const evs = S.cur.ev.map((e) => kase.evidence[e] ? `<li><span class="ev-name">${esc(gtxt(kase.evidence[e][0]))}</span><br><span class="muted">${esc(gtxt(kase.evidence[e][1]))}</span></li>` : '').join('');
     openSheet(
       `<div class="kicker">Справа ${kase.n}</div><h2>${esc(kase.title)}</h2>` + fmt(kase.brief || kase.summary) +
       `<div class="grid2"><div>Довіра клієнта<br><b>${S.cur.trust}</b></div><div>Позиція у справі<br><b>${S.cur.score}</b></div></div>` +
